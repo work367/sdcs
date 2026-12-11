@@ -294,7 +294,7 @@ const KEYWORDS_TO_OSM: Record<string, string[]> = {
   consulting: ['consulting', 'company'],
 };
 
-const OVERPASS_ENDPOINTS = ['https://overpass.private.coffee/api/interpreter', 'https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
+const OVERPASS_ENDPOINTS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
 const EMAIL_PATTERN = /[^@\s]+@[^@\s]+\.[^@\s]+/;
 const LIMITS = { sample: { min: 1, max: 500 }, startRadiusKm: { min: 1, max: 50 }, maxRadiusKm: { min: 5, max: 150 } };
 
@@ -453,9 +453,9 @@ export function parseOverpassElements(elements: any[], request: ProspectRequest,
 }
 
 async function runOverpass(query: string, deadline: number, fetchImpl: typeof fetch): Promise<any[]> {
-  let lastError = 'Overpass did not respond.';
+  const failures: string[] = [];
   for (const endpoint of OVERPASS_ENDPOINTS) {
-    if (Date.now() > deadline - 5000) return Promise.reject(Error(lastError));
+    if (Date.now() > deadline - 5000) break;
     try {
       const response = await fetchImpl(endpoint, {
         method: 'POST',
@@ -464,20 +464,26 @@ async function runOverpass(query: string, deadline: number, fetchImpl: typeof fe
         signal: AbortSignal.timeout(20000),
       });
       if (!response.ok) {
-        lastError = 'Overpass HTTP ' + response.status;
+        failures.push(new URL(endpoint).host + ': HTTP ' + response.status);
+        continue;
+      }
+      // A broken mirror answers 200 with an HTML/XML error page; skip it
+      // instead of crashing on JSON parsing.
+      if (!(response.headers.get('content-type') || '').includes('json')) {
+        failures.push(new URL(endpoint).host + ': returned an error page');
         continue;
       }
       const data = (await response.json()) as any;
       if (data.remark && !data.elements?.length) {
-        lastError = String(data.remark);
+        failures.push(new URL(endpoint).host + ': ' + String(data.remark));
         continue;
       }
       return Array.isArray(data.elements) ? data.elements : [];
     } catch (error: any) {
-      lastError = error?.message || 'Overpass request failed.';
+      failures.push(new URL(endpoint).host + ': ' + (error?.message || 'request failed'));
     }
   }
-  throw Error(lastError);
+  throw Error(failures.length ? failures.join(' | ') : 'Overpass did not respond.');
 }
 
 export async function generateProspects(request: ProspectRequest, fetchImpl: typeof fetch = fetch): Promise<ProspectResult> {
