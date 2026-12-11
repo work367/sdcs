@@ -294,7 +294,17 @@ const KEYWORDS_TO_OSM: Record<string, string[]> = {
   consulting: ['consulting', 'company'],
 };
 
-const OVERPASS_ENDPOINTS = ['https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass.osm.jp/api/interpreter', 'https://overpass-api.de/api/interpreter'];
+// Failover order favours mirrors that answer cloud-provider egress reliably
+// (overpass-api.de bans many shared datacenter IPs, so it stays last); every
+// mirror is tried in turn until one answers with a usable JSON payload.
+const OVERPASS_ENDPOINTS = [
+  'https://overpass.osm.ch/api/interpreter',
+  'https://overpass.kumi.systems/api/interpreter',
+  'https://overpass.private.coffee/api/interpreter',
+  'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
+  'https://overpass.osm.jp/api/interpreter',
+  'https://overpass-api.de/api/interpreter',
+];
 const EMAIL_PATTERN = /[^@\s]+@[^@\s]+\.[^@\s]+/;
 const LIMITS = { sample: { min: 1, max: 500 }, startRadiusKm: { min: 1, max: 50 }, maxRadiusKm: { min: 5, max: 150 } };
 
