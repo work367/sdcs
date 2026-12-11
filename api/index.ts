@@ -3,6 +3,9 @@ import { nodeApi } from '../server/nodeApi.js';
 
 const app = express();
 const startedAt = Date.now();
+// Vercel terminates TLS at the edge proxy; without this the reconstructed
+// origin is http:// and every cross-origin-checked POST fails with 403.
+app.set('trust proxy', 1);
 
 // Middleware for parsing JSON and URL-encoded data
 app.use(express.json({ limit: '10mb' }));
