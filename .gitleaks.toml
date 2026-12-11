@@ -4,14 +4,9 @@ title = "LeadPulse21 gitleaks config"
 # Start from the upstream default ruleset.
 useDefault = true
 
-[[allowlist.rules]]
-description = "Placeholder verifier strings in .env.example are documentation, not secrets"
-paths = ['''\.env\.example''', '''apps/.*\.env\.example''']
-
-[[allowlist.rules]]
-description = "Test fixtures use fixed dummy salts/verifiers"
-paths = ['''tests/''']
-
-[[allowlist.regexes]]
-description = "Example hex placeholders in docs"
+# Global allowlist (gitleaks v8 schema: one [allowlist] table whose
+# `paths` and `regexes` are plain arrays of strings).
+[allowlist]
+description = "Placeholder verifier strings in .env.example are documentation, not secrets; test fixtures use fixed dummy salts/verifiers; docs contain example hex placeholders"
+paths = ['''\.env\.example''', '''tests/''']
 regexes = ['''salt-hex:verifier-hex''', '''replace-with-64-hex-chars''']
