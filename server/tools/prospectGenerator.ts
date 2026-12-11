@@ -294,7 +294,7 @@ const KEYWORDS_TO_OSM: Record<string, string[]> = {
   consulting: ['consulting', 'company'],
 };
 
-const OVERPASS_ENDPOINTS = ['https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass-api.de/api/interpreter'];
+const OVERPASS_ENDPOINTS = ['https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass.osm.jp/api/interpreter', 'https://overpass-api.de/api/interpreter'];
 const EMAIL_PATTERN = /[^@\s]+@[^@\s]+\.[^@\s]+/;
 const LIMITS = { sample: { min: 1, max: 500 }, startRadiusKm: { min: 1, max: 50 }, maxRadiusKm: { min: 5, max: 150 } };
 
