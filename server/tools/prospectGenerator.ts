@@ -294,16 +294,19 @@ const KEYWORDS_TO_OSM: Record<string, string[]> = {
   consulting: ['consulting', 'company'],
 };
 
-// Failover order favours mirrors that answer cloud-provider egress reliably
-// (overpass-api.de bans many shared datacenter IPs, so it stays last); every
-// mirror is tried in turn until one answers with a usable JSON payload.
+// Failover order favours global mirrors first; overpass.osm.ch serves a
+// regional extract (Switzerland plus surroundings) so it stays last — it
+// answers valid-but-empty for places outside its region and must never cut
+// the chain short for worldwide queries. Mirror health fluctuates (broken DB
+// sockets, 504s, shared-IP bans), so runOverpass retries the fast global
+// mirrors once more while the time budget allows.
 const OVERPASS_ENDPOINTS = [
-  'https://overpass.osm.ch/api/interpreter',
   'https://overpass.kumi.systems/api/interpreter',
   'https://overpass.private.coffee/api/interpreter',
   'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
   'https://overpass.osm.jp/api/interpreter',
   'https://overpass-api.de/api/interpreter',
+  'https://overpass.osm.ch/api/interpreter',
 ];
 const EMAIL_PATTERN = /[^@\s]+@[^@\s]+\.[^@\s]+/;
 const LIMITS = { sample: { min: 1, max: 500 }, startRadiusKm: { min: 1, max: 50 }, maxRadiusKm: { min: 5, max: 150 } };
@@ -464,14 +467,23 @@ export function parseOverpassElements(elements: any[], request: ProspectRequest,
 
 async function runOverpass(query: string, deadline: number, fetchImpl: typeof fetch): Promise<{ elements: any[]; endpoint: string }> {
   const failures: string[] = [];
-  for (const endpoint of OVERPASS_ENDPOINTS) {
+  // Fast global mirrors get a second chance: their most common failure (a 200
+  // page carrying "runtime error" while the planet file updates) is transient
+  // and often clears within seconds.
+  const attempts = [...OVERPASS_ENDPOINTS, ...OVERPASS_ENDPOINTS.slice(0, 3)];
+  for (let index = 0; index < attempts.length; index++) {
+    const endpoint = attempts[index];
+    if (index === OVERPASS_ENDPOINTS.length && failures.length) {
+      if (Date.now() > deadline - 12000) break; // no budget left for a retry pass
+      await new Promise((resolve) => setTimeout(resolve, 4000));
+    }
     if (Date.now() > deadline - 5000) break;
     try {
       const response = await fetchImpl(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': USER_AGENT },
         body: 'data=' + encodeURIComponent(query),
-        signal: AbortSignal.timeout(20000),
+        signal: AbortSignal.timeout(12000),
       });
       if (!response.ok) {
         failures.push(new URL(endpoint).host + ': HTTP ' + response.status);
