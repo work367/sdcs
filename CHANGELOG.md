@@ -12,7 +12,8 @@ All notable changes to this project are documented in this file. The format foll
 
 - Repository layout finalized: the application was promoted from the `loadbeat-main/` subdirectory to the repository root, so manifests, lockfile, CI workflows and docs are discoverable by standard tooling at the top level.
 - Removed the duplicated `cusedi-main/` snapshot (a stale partial copy of the same project, 144 tracked files) that inflated the source size and confuses miners and buyers.
-- Repository metadata corrected: `package.json` repository URL, CI badge, and the security-advisory link now point at the publish repository `work367/cgc655d`.
+- Repository metadata corrected: `package.json` repository URL, CI badge, and the security-advisory link now point at the master repository `work367/sdcs`.
+- Documentation completeness: README gained a `License` section, `package.json` gained descriptive keywords, and `SECURITY.md` supported-versions now references the tagged release line (`1.2.x`) instead of stating that no versioned releases exist.
 
 ## [1.2.0] — 2026-12-11
 

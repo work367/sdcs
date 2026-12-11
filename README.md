@@ -4,7 +4,7 @@ LoadBeat is the licensable source of the LeadPulse21 discovery engine: PlayBeat 
 
 Live: https://nextradepro.top
 
-[![CI](https://github.com/work367/cgc655d/actions/workflows/ci.yml/badge.svg)](https://github.com/work367/cgc655d/actions/workflows/ci.yml)
+[![CI](https://github.com/work367/sdcs/actions/workflows/ci.yml/badge.svg)](https://github.com/work367/sdcs/actions/workflows/ci.yml)
 
 Enter the configured six-digit PIN, choose country, city and category, then start a public scan. Default discovery uses OpenStreetMap and public websites without connecting an account. Contacts include source evidence and CSV export. Imports support contact CSV, numeric chat-export senders and WhatsApp links. Numbers are deduplicated in international format. No sample contacts are presented as results.
 
@@ -120,3 +120,7 @@ Catalogued sources without a live integration (for example BizBranches, Talabat 
 ## Contributing
 
 Development conventions, commit style and the verification checklist live in [CONTRIBUTING.md](CONTRIBUTING.md). CI enforces typecheck, lint, offline tests, builds and dependency audit on every change; run `npm test && npm run lint && npm run typecheck` locally before pushing.
+
+## License
+
+Released under the [MIT License](LICENSE).

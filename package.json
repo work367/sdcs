@@ -4,9 +4,20 @@
   "version": "1.2.1",
   "license": "MIT",
   "author": "uzzirulzz-cyber",
+  "keywords": [
+    "whatsapp",
+    "crm",
+    "lead-generation",
+    "contact-discovery",
+    "express",
+    "react",
+    "typescript",
+    "cloudflare-workers",
+    "vercel"
+  ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/work367/cgc655d.git"
+    "url": "git+https://github.com/work367/sdcs.git"
   },
   "private": true,
   "type": "module",

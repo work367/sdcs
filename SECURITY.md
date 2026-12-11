@@ -17,8 +17,9 @@ services the app calls (OpenStreetMap, Wassenger and the other providers).
 
 ## Supported versions
 
-Security fixes are applied to the latest commit on `main`. There are no
-versioned release lines yet; always run the current `main`.
+Security fixes are applied to the current tagged release line (`1.2.x`)
+and to the latest commit on `main`. Always run the newest tagged release
+or current `main`.
 
 ## Security model summary
 
