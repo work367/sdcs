@@ -9,9 +9,4 @@ services:
         required: false
     environment:
       NODE_ENV: production
-    volumes:
-      - crm-data:/app/.data
     restart: unless-stopped
-
-volumes:
-  crm-data:

@@ -22,41 +22,20 @@ traces.
 
 ## Workspace (session required)
 
-| Method                     | Path                             | Description                                                                                                                                                                                                                     |
-| -------------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| GET                        | `/api/metrics`                   | Prometheus text: request counters/durations, rate-limit and error counters, uptime                                                                                                                                              |
-| GET                        | `/api/whatsapp/sources`          | Source catalogue with live status (`ACTIVE` / `NOT_CONFIGURED`)                                                                                                                                                                 |
-| GET                        | `/api/whatsapp/diagnostics`      | Overpass endpoint reachability probe; returns 404 unless `ENABLE_DIAGNOSTICS=true`                                                                                                                                              |
-| GET                        | `/api/whatsapp/sample-results`   | Latest stored validation sample (KV-backed)                                                                                                                                                                                     |
-| GET                        | `/api/sales/prospects`           | Latest buyer-research report (KV-backed)                                                                                                                                                                                        |
-| POST                       | `/api/whatsapp/discover`         | Body `{ filters, keys?, selected?, batchIndex? }`; 120/min. Returns candidates, contacts, logs; `503 DISCOVERY_UNAVAILABLE` when every source fails                                                                             |
-| POST                       | `/api/whatsapp/scan-site`        | Body `{ url }` — scans one public website for WhatsApp evidence (SSRF-guarded)                                                                                                                                                  |
-| POST                       | `/api/whatsapp/enrich`           | Body `{ candidate, sampleRunId? }` — enriches one candidate from its website                                                                                                                                                    |
-| POST                       | `/api/whatsapp/wassenger`        | Body `{ action: devices                                                                                                                                                                                                         | contacts                                           | groups | participants | verify, token?, ... }` |
-| POST                       | `/api/whatsapp/account-contacts` | Body `{ provider: wasender                                                                                                                                                                                                      | green, token, ... }` — authorized account contacts |
-| POST                       | `/api/sales/run`                 | Body `{ city?, country? }` — runs buyer research for one city                                                                                                                                                                   |
-| GET                        | `/api/tools/countries`           | `?region=` (optional: africa, americas, antarctic, asia, europe, oceania) — country catalogue, 15-minute server cache                                                                                                           |
-| GET                        | `/api/tools/weather`             | `?lat=&lon=` — OpenWeatherMap current conditions in metric units; requires `OPENWEATHER_API_KEY`                                                                                                                                |
-| POST                       | `/api/prospects/generate`        | Body `{ place, countryCode, sample?, startRadiusKm?, maxRadiusKm?, categories?, includeWithWebsite?, allowNoPhone?, allowNoName?, allowNoAddress?, requireEmail? }` — OSM/Overpass lead generation (max 500 leads, 45 s budget) |
-| `/api/crm/*`               | native CRM                       | See [NATIVE-CRM.md](NATIVE-CRM.md)                                                                                                                                                                                              |
-| `/api/v1/crm-comparison/*` | read-only                        | Legacy CRM comparison reference                                                                                                                                                                                                 |
+| Method | Path                      | Description                                                                                                                                                                                                                                                                                                              |
+| ------ | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| GET    | `/api/metrics`            | Prometheus text: request counters/durations, rate-limit and error counters, uptime                                                                                                                                                                                                                                       |
+| POST   | `/api/prospects/generate` | Body `{ place, countryCode, sample?, startRadiusKm?, maxRadiusKm?, categories?, includeWithWebsite?, allowNoPhone?, allowNoName?, allowNoAddress?, requireEmail? }` → `{ leads: [{ name, category, address, phone, email, sourceUrl, websiteMissing }], stats, logs }`. 120/min per IP                                   |
+| GET    | `/api/whatsapp/config`    | `{ token: boolean, phoneNumberId: boolean, graphApiVersion: string }` — readiness booleans only; the access token never leaves the server                                                                                                                                                                                |
+| POST   | `/api/whatsapp/send`      | Body `{ to: "+15551234567", text: "…", phoneNumberId? }` → `200 { ok, to, messageId }`. `400` invalid E.164/text/phone id, `503` `WHATSAPP_NOT_CONFIGURED` when `META_ACCESS_TOKEN` or a phone number id is missing, `502` with `{ error, details, metaStatus, metaCode }` when Meta rejects the message. 120/min per IP |
 
-## Metrics
+## Status codes
 
-`GET /api/metrics` (session required) renders the in-process registry in
-Prometheus text format: `leadpulse_up`, `leadpulse_uptime_seconds`,
-`leadpulse_http_requests_total{route,status}`,
-`leadpulse_http_request_duration_ms_sum{route}`,
-`leadpulse_rate_limited_total{scope}`, `leadpulse_errors_total{kind}`,
-`leadpulse_auth_attempts_total{result}`. Route labels collapse UUIDs and
-numbers so the label space stays bounded.
+- `401` — no or expired session; the client shows the PIN gate.
+- `403` — cross-origin POST or bad origin.
+- `415` — non-JSON body.
+- `429` — rate limited (`Retry-After` header).
+- `503` — fail-closed configuration (auth material or WhatsApp sender missing).
+- `502` — the upstream Meta Graph API answered with an error; body carries Meta's own message and code.
 
-## Error reporting
-
-Unhandled server errors are logged as structured JSON (pino on Node) and, when
-`ERROR_WEBHOOK_URL` is set, POSTed there as JSON (fire-and-forget, 3 s
-timeout) for Sentry/Datadog-style ingestion.
-
-## Request correlation
-
-Every response carries an `X-Request-Id` header. A caller-supplied `X-Request-Id` (max 64 characters, `[A-Za-z0-9_.-]` only) is echoed; otherwise a UUID is generated. The same id is attached to error reports for tracing.
+Observability: `GET /api/metrics` (session-gated) renders Prometheus text from `server/metrics.ts`; every response carries an `X-Request-Id`.

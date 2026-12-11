@@ -7,7 +7,6 @@ const startedAt = Date.now();
 // origin is http:// and every cross-origin-checked POST fails with 403.
 app.set('trust proxy', 1);
 
-// Middleware for parsing JSON and URL-encoded data
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
@@ -15,22 +14,20 @@ app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 app.get('/api/health', (_req: Request, res: Response) => {
   res.json({
     status: 'ok',
-    service: 'LeadPulse21 WhatsApp Edition',
+    service: 'LeadPulse21 Lead Generation & WhatsApp Messaging',
     uptimeSeconds: Math.round((Date.now() - startedAt) / 1000),
     node: process.version,
     timestamp: new Date().toISOString(),
   });
 });
 
-// Mount all API routes under /api
 app.use('/api', nodeApi);
 
-// Root API response
 app.get('/api', (_req: Request, res: Response) => {
   res.json({
-    name: 'LeadPulse21 WhatsApp Edition API',
+    name: 'LeadPulse21 API',
     status: 'online',
-    routes: ['/api/auth/unlock', '/api/health', '/api/whatsapp/sources', '/api/whatsapp/discover', '/api/crm/contacts', '/api/sales/prospects'],
+    routes: ['/api/auth/unlock', '/api/health', '/api/prospects/generate', '/api/whatsapp/config', '/api/whatsapp/send'],
   });
 });
 

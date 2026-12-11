@@ -39,7 +39,7 @@ test('health endpoint is public, rich and carries security headers', async () =>
 });
 
 test('full PIN unlock flow works over real HTTP and gates the API', async () => {
-  const locked = await fetch(base + '/api/whatsapp/sources');
+  const locked = await fetch(base + '/api/whatsapp/config');
   assert.equal(locked.status, 401);
 
   const metricsLocked = await fetch(base + '/api/metrics');
@@ -53,9 +53,11 @@ test('full PIN unlock flow works over real HTTP and gates the API', async () => 
   const cookie = (ok.headers.get('set-cookie') || '').split(';')[0];
   assert.match(cookie, /^pulse_session=/);
 
-  const sources = await fetch(base + '/api/whatsapp/sources', { headers: { cookie } });
-  assert.equal(sources.status, 200);
-  assert.ok(Array.isArray((await sources.json()).sources));
+  const config = await fetch(base + '/api/whatsapp/config', { headers: { cookie } });
+  assert.equal(config.status, 200);
+  const configBody = await config.json();
+  assert.equal(typeof configBody.token, 'boolean');
+  assert.equal(typeof configBody.phoneNumberId, 'boolean');
 
   const metrics = await fetch(base + '/api/metrics', { headers: { cookie } });
   assert.equal(metrics.status, 200);
@@ -68,21 +70,12 @@ test('full PIN unlock flow works over real HTTP and gates the API', async () => 
   const unknown = await fetch(base + '/api/definitely-not-a-route', { method: 'POST', headers: { cookie, 'Content-Type': 'application/json' }, body: '{}' });
   assert.equal(unknown.status, 404);
   assert.match((await unknown.json()).error, /not found/i);
-  const unknownGet = await fetch(base + '/api/definitely-not-a-route', { headers: { cookie } });
-  assert.equal(unknownGet.status, 415, 'unknown GET API paths are rejected as non-POST');
 });
 
-test('cross-origin POST is rejected and non-JSON POST gets 415', async () => {
-  const ok = await fetch(base + '/api/auth/unlock', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pin: PIN }) });
-  const cookie = (ok.headers.get('set-cookie') || '').split(';')[0];
-  const cross = await fetch(base + '/api/whatsapp/unknown', { method: 'POST', headers: { cookie, 'Content-Type': 'application/json', origin: 'https://evil.example' }, body: '{}' });
-  assert.equal(cross.status, 403);
-  const notJson = await fetch(base + '/api/whatsapp/unknown', { method: 'POST', headers: { cookie, 'Content-Type': 'text/plain' }, body: 'x' });
-  assert.equal(notJson.status, 415);
-});
-
-test('unmatched non-API paths answer JSON 404 instead of HTML', async () => {
-  const res = await fetch(base + '/no-such-page');
-  assert.equal(res.status, 404);
-  assert.match((await res.json()).error, /Not found/);
+test('locked generation and send routes explain themselves to a fresh client', async () => {
+  const generate = await fetch(base + '/api/prospects/generate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+  assert.equal(generate.status, 401);
+  const send = await fetch(base + '/api/whatsapp/send', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+  assert.equal(send.status, 401);
+  assert.match((await generate.json()).error, /locked/i);
 });

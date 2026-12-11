@@ -2,6 +2,19 @@
 
 All notable changes to this project are documented in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project adheres to [Semantic Versioning](https://semver.org/).
 
+## [2.0.0] — 2026-12-12
+
+### Changed
+
+- The product is now exactly **lead generation → WhatsApp messaging**: one PIN-gated workspace with two tabs. All other surfaces were removed — the PlayBeat landing/marketing page, CRM (`src/crm/`, `server/crm/`, migrations), WhatsApp discovery sources/imports/verification, buyer research worker, the Weather tool tab and the World country info tool tab, the Cloudflare Workers target (`edge/`, `wrangler*.jsonc`, `build:cloudflare`) and the source-package download.
+- **WhatsApp messaging is real**: new `POST /api/whatsapp/send` proxies messages through the official Meta WhatsApp Cloud API with the system-user token kept server-side (`META_ACCESS_TOKEN`), `GET /api/whatsapp/config` reports readiness booleans without exposing the token, and the WhatsApp tab composes messages (`{{name}}`/`{{category}}` placeholders), sends per lead or in sequential batches with stop support, and keeps per-lead pending/sent/failed status including Meta's exact rejection errors (for example the 131047 re-engagement requirement outside the 24-hour window).
+- **Lead generation gains the hand-off**: the prospects table gained an "Upload to WhatsApp" action that moves every lead with a valid E.164 number into the WhatsApp tab, deduplicated by phone.
+- Leads persist device-locally in IndexedDB; the server holds no lead store.
+
+### Removed
+
+- Routes `/api/crm/*`, `/api/v1/crm-comparison/*`, `/api/whatsapp/discover|enrich|scan-site|sources|wassenger|account-contacts|diagnostics|sample-results`, `/api/sales/*` and `/api/tools/weather|countries`; modules `server/{crm,sales,engine,sources}/`, `server/{compliance,publicWebFetch,cloudflare}.ts` and `server/tools/{weather,countries}.ts`; the Docker CRM volume.
+
 ## [1.3.1] — 2026-12-12
 
 ### Added

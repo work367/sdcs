@@ -69,7 +69,7 @@ export async function createExpressApp(options: AppOptions = {}): Promise<BuiltA
   app.get('/api/health', (_req, res) => {
     res.json({
       status: 'ok',
-      service: 'LeadPulse21 WhatsApp Edition',
+      service: 'LeadPulse21 Lead Generation & WhatsApp Messaging',
       uptimeSeconds: Math.round((Date.now() - startedAt) / 1000),
       node: process.version,
       timestamp: new Date().toISOString(),

@@ -1,22 +1,26 @@
 import { useState } from 'react';
-import { Download, Loader2, Play, Radar } from 'lucide-react';
+import { Download, Loader2, MessageCircle, Play, Radar } from 'lucide-react';
 import { field, primary, secondary } from './styles';
 
 // Worldwide lead generation tool (OSM/Overpass port): find businesses in a
 // radius around any place on earth, optionally excluding ones that already
-// have a website, with phone/email extraction, dedup and CSV export.
+// have a website, with phone/email extraction, dedup, CSV export and a direct
+// hand-off of the collected leads to the WhatsApp messaging tab.
 type Lead = { name: string | null; category: string | null; address: string | null; phone: string | null; email: string | null; sourceUrl: string };
 type Result = { leads: Lead[]; stats: { requested: number; returned: number; withPhone: number; withEmail: number; withAddress: number; radiusKm: number; batches: number }; logs: { level: string; message: string }[] };
+
+type UploadLead = { name: string | null; phone: string | null; category: string | null; address: string | null; email: string | null; sourceUrl: string };
 
 const checkLabel = 'flex items-start gap-2 text-xs font-semibold text-slate-600';
 const checkInput = 'mt-0.5 h-4 w-4 accent-cyan-600';
 
-export function ProspectsPanel({ api }: { api: (path: string, body?: any, signal?: AbortSignal) => Promise<any> }) {
+export function ProspectsPanel({ api, onUploadToWhatsApp }: { api: (path: string, body?: any, signal?: AbortSignal) => Promise<any>; onUploadToWhatsApp?: (leads: UploadLead[]) => number }) {
   const [form, setForm] = useState({ place: '', countryCode: 'US', sample: 100, startRadiusKm: 5, maxRadiusKm: 100, categories: '' }),
     [options, setOptions] = useState({ includeWithWebsite: false, allowNoPhone: false, allowNoName: false, allowNoAddress: false, requireEmail: false }),
     [result, setResult] = useState<Result | null>(null),
     [busy, setBusy] = useState(false),
-    [error, setError] = useState('');
+    [error, setError] = useState(''),
+    [uploadNote, setUploadNote] = useState('');
   const set = (patch: Partial<typeof form>) => setForm((prev) => ({ ...prev, ...patch }));
   const toggle = (key: keyof typeof options) => setOptions((prev) => ({ ...prev, [key]: !prev[key] }));
 
@@ -25,6 +29,7 @@ export function ProspectsPanel({ api }: { api: (path: string, body?: any, signal
     if (busy) return;
     setBusy(true);
     setError('');
+    setUploadNote('');
     setResult(null);
     try {
       setResult(await api('/api/prospects/generate', { ...form, ...options }));
@@ -33,6 +38,12 @@ export function ProspectsPanel({ api }: { api: (path: string, body?: any, signal
     } finally {
       setBusy(false);
     }
+  };
+
+  const uploadToWhatsApp = () => {
+    if (!result?.leads.length || !onUploadToWhatsApp) return;
+    const added = onUploadToWhatsApp(result.leads);
+    setUploadNote(added ? `${added} lead(s) added to the WhatsApp messaging tab. Switch tabs to write and send messages.` : 'No new leads added: every lead with a valid phone number is already on the WhatsApp list.');
   };
 
   const exportCsv = () => {
@@ -129,13 +140,26 @@ export function ProspectsPanel({ api }: { api: (path: string, body?: any, signal
               </div>
             ))}
           </div>
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="font-bold text-sm">Lead list</h2>
-            <button className={secondary} onClick={exportCsv} disabled={!result.leads.length}>
-              <Download size={14} />
-              Export CSV
-            </button>
+            <div className="flex items-center gap-2">
+              {onUploadToWhatsApp && (
+                <button className={primary} onClick={uploadToWhatsApp} disabled={!result.leads.some((lead) => lead.phone)}>
+                  <MessageCircle size={14} />
+                  Upload to WhatsApp
+                </button>
+              )}
+              <button className={secondary} onClick={exportCsv} disabled={!result.leads.length}>
+                <Download size={14} />
+                Export CSV
+              </button>
+            </div>
           </div>
+          {uploadNote && (
+            <p role="status" className="text-xs font-semibold text-emerald-700">
+              {uploadNote}
+            </p>
+          )}
           <section className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
             <div className="overflow-auto max-h-[520px]">
               <table className="w-full text-xs">

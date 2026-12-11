@@ -1,7 +1,7 @@
 {
   "all": true,
-  "include": ["server/**/*.ts", "edge/**/*.ts"],
-  "exclude": ["**/*.test.ts", "**/*.test.mjs", "**/node_modules/**", "server/cloudflare.ts"],
+  "include": ["server/**/*.ts"],
+  "exclude": ["**/*.test.ts", "**/*.test.mjs", "**/node_modules/**"],
   "reporter": ["text", "lcov"],
   "reports-dir": "coverage",
   "check-coverage": true,
