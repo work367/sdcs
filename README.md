@@ -117,7 +117,7 @@ Three tool tabs live in the workspace navigation (`src/components/workspace/`):
 | Country info    | `CountriesPanel.tsx` | `GET /api/tools/countries?region=` | mledoze/countries dataset (jsDelivr) + World Bank population + flagcdn.com (15-minute server cache) |
 | Worldwide leads | `ProspectsPanel.tsx` | `POST /api/prospects/generate`     | OpenStreetMap via Overpass + Nominatim geocoding                                                    |
 
-The prospect generator is a faithful TypeScript port of the standalone prospect-generator tool (prospect.py): expanding search radius, OSM category keywords, "businesses without a website" filter, phone normalisation to E.164 (libphonenumber-js), email extraction and phone-based deduplication. Results export as CSV.
+The prospect generator is a faithful TypeScript port of the standalone prospect-generator tool (prospect.py): expanding search radius, OSM category keywords, "businesses without a website" filter, phone normalisation to E.164 (libphonenumber-js), email extraction and phone-based deduplication. Results export as CSV. Data comes from the community Overpass mirrors (kumi.systems, private.coffee, osm.jp, overpass-api.de with automatic failover). Several mirrors rate-limit or block shared cloud-provider egress IPs; when every mirror refuses, the tool reports the per-mirror reason in its generation log and serves no fabricated records. The Node/Docker target and self-hosted Overpass instances work without such limits.
 
 ## Native CRM workspace
 

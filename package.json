@@ -1,7 +1,7 @@
 {
   "name": "loadbeat",
   "description": "LoadBeat: PIN-protected WhatsApp lead discovery with a native CRM, plus weather, world country info and worldwide prospect generation tools - deployable to Node, Vercel and Cloudflare Workers.",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "license": "MIT",
   "author": "uzzirulzz-cyber",
   "keywords": [
