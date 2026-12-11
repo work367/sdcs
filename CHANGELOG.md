@@ -14,6 +14,7 @@ All notable changes to this project are documented in this file. The format foll
 - Removed the duplicated `cusedi-main/` snapshot (a stale partial copy of the same project, 144 tracked files) that inflated the source size and confuses miners and buyers.
 - Repository metadata corrected: `package.json` repository URL, CI badge, and the security-advisory link now point at the master repository `work367/sdcs`.
 - Documentation completeness: README gained a `License` section, `package.json` gained descriptive keywords, and `SECURITY.md` supported-versions now references the tagged release line (`1.2.x`) instead of stating that no versioned releases exist.
+- Secret-scan workflow hardened: the gitleaks ruleset is now auto-detected from the repository root (`.gitleaks.toml`, kept in sync with `.github/gitleaks.toml`), and every run requests a full-history scan (`GITLEAKS_LOG_OPTS: --all`). The first push to an empty repository had failed the scan step because gitleaks derived its commit range from the parent of the root commit, which does not exist.
 
 ## [1.2.0] — 2026-12-11
 
