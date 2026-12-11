@@ -11,6 +11,10 @@ All notable changes to this project are documented in this file. The format foll
 - **Lead generation gains the hand-off**: the prospects table gained an "Upload to WhatsApp" action that moves every lead with a valid E.164 number into the WhatsApp tab, deduplicated by phone.
 - Leads persist device-locally in IndexedDB; the server holds no lead store.
 
+### Fixed
+
+- Worldwide lead generation mirror failover: global mirrors lead the chain, the regional overpass.osm.ch extract answers only as a last resort, and the fast global mirrors get one bounded retry pass inside the serverless time budget (overpass-api.de bans shared cloud IPs; kumi/private.coffee 200-error pages during planet updates are retried).
+
 ### Removed
 
 - Routes `/api/crm/*`, `/api/v1/crm-comparison/*`, `/api/whatsapp/discover|enrich|scan-site|sources|wassenger|account-contacts|diagnostics|sample-results`, `/api/sales/*` and `/api/tools/weather|countries`; modules `server/{crm,sales,engine,sources}/`, `server/{compliance,publicWebFetch,cloudflare}.ts` and `server/tools/{weather,countries}.ts`; the Docker CRM volume.
