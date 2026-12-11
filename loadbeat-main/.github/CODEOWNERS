@@ -1,0 +1,7 @@
+# Default owners for everything; security-sensitive paths require explicit review.
+*                       @work367
+/server/pinGate.ts      @work367
+/server/pinEntry.ts     @work367
+/server/appHandler.ts   @work367
+/.github/               @work367
+/SECURITY.md            @work367

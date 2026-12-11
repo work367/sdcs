@@ -1,0 +1,20 @@
+name: Bug report
+description: Something is not working as documented
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes: { label: What happened?, description: Expected vs actual behaviour }
+    validations: { required: true }
+  - type: textarea
+    id: repro
+    attributes: { label: Steps to reproduce }
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes: { label: Version, description: 'From GET /api/health or package.json' }
+  - type: dropdown
+    id: target
+    attributes:
+      label: Deployment target
+      options: [Node, Docker, Vercel, Cloudflare Workers]

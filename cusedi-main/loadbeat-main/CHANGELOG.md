@@ -1,0 +1,65 @@
+# Changelog
+
+All notable changes to this project are documented in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project adheres to [Semantic Versioning](https://semver.org/).
+
+## [1.2.0] — 2026-12-11
+
+### Added
+
+- `strict` TypeScript across server, client and tests (plus `noUnusedLocals`, `noImplicitReturns`, `noFallthroughCasesInSwitch`); `@types/react` and `@types/react-dom`, previously missing, so the React client is genuinely type-checked.
+- `GET /api/ready` readiness probe, `X-Request-Id` correlation on every response (also attached to error reports), `server/config.ts` for deployment identity (`PUBLIC_SITE_URL`).
+- `server/sources/templateAdapter.ts`: one inert placeholder for catalogued sources with no live integration.
+- Repository governance: `CODEOWNERS`, PR and issue templates, `CODE_OF_CONDUCT.md`, `.nvmrc`, `.editorconfig`, husky + lint-staged pre-commit, Docker Dependabot ecosystem, tag-driven release workflow (SBOM, provenance, GHCR image), `npm run check`.
+- 6 new test files/suites; server coverage 76.6% → 89.7% lines. Gate raised to lines 87 / functions 85 / branches 80.
+
+### Changed
+
+- `GET /api/whatsapp/diagnostics` (outbound probe of third-party servers) is now opt-in via `ENABLE_DIAGNOSTICS=true`.
+- User-Agent for upstream map services is built from the app version and `PUBLIC_SITE_URL` instead of hard-coded strings.
+- Documentation corrected: coverage thresholds, suite counts, stale `apps/` references.
+
+### Removed
+
+- Nine legacy adapter modules (≈900 lines) that generated synthetic businesses, phone numbers and listing URLs. They were already disabled at runtime; deleting them removes the risk of fabricated leads being re-enabled.
+- The retired `leadpulse21-crm-fixed.tar.gz` source archive from `public/downloads/` and its special-case route.
+
+### Security
+
+- `npm audit` clean (0 vulnerabilities): `minimatch` and `glob` pinned to patched releases through `overrides`.
+
+## [1.1.0] — 2026-12-11
+
+### Changed
+
+- Repository restructured: project files promoted from the `crmv0.1-main/` subdirectory to the repository root so manifests, CI and docs are discoverable by standard tooling; rebranded as **loadbeat** (`work367/loadbeat`).
+- Server hardening ported in: Express app factory (`server/app.ts`) with CSP/hardening headers, JSON 404/500 handlers and graceful shutdown; typed request validation (`server/validate.ts`) on every POST route; structured error hook (`server/errors.ts`) with optional `ERROR_WEBHOOK_URL`; session-gated Prometheus `/api/metrics`.
+- CI extended: prettier check, c8 coverage gate with artifact, Docker image build, dependency audit; added CodeQL and gitleaks secret-scanning workflows.
+- Test suite grown from 15 to 21 offline spec files (real-HTTP integration, provider adapters, error hook, validation); react-hooks lint warnings eliminated (zero-warning gate).
+- Docs: full README, `docs/API.md`, updated ARCHITECTURE/CONTRIBUTING/SECURITY, complete `.env.example`.
+
+## [1.0.0] — 2026-12-11
+
+First versioned release. The repository's earlier development was consolidated into a single initial commit when it was migrated between remotes; from this point forward every change lands as a reviewed, conventionally-committed increment gated by CI, and is recorded here.
+
+### Added
+
+- Observability without dependencies: `server/metrics.ts` records request counters and durations per coarse route bucket, rate-limit rejections and unhandled failures; `GET /api/metrics` serves Prometheus text plus a JSON inspection variant, and `GET /api/health` reports `version`, `uptimeSeconds` and `timestamp`.
+- Error tracking: the shared handler tracks every unhandled failure (`app_errors_total` plus a bounded recent-error ring buffer) and still answers controlled JSON.
+- `server/version.ts` as the single source of the deployed version, with a test enforcing sync with `package.json`.
+- Test suites for the Wassenger adapter (9 cases) and the web-search providers (9 cases), keeping the whole suite fully offline.
+- MIT license, security policy, this changelog, and coverage-gated CI reporting.
+
+### Changed
+
+- README rewritten around the single product identity (Leadpulse21 — WhatsApp Edition); CI badge now points at this repository.
+- `wrangler.jsonc` is account-portable: no personal Cloudflare account, KV namespace or D1 database ids are committed; wrangler resolves the account from `CLOUDFLARE_ACCOUNT_ID` and placeholders are documented inline.
+
+### Removed
+
+- Transfer artifacts accidentally committed with the initial import (a git bundle, two zip archives, three numbered patches, a notes file and a source tarball), and the auth-gated route that served the tarball.
+- `wrangler.buyer.jsonc`, which referenced a generated worker bundle that was never part of the tree.
+- The archived `apps/` reference projects (`whatsapp-focus` prototype, Django `crm-comparison` with its own Python toolchain and lockfiles) — 62 files of foreign stack that no CI job ever built; all recoverable from git history.
+
+### Fixed
+
+- Download-route coverage retargeted after the tarball removal (binary attachments still stream with an attachment disposition; unknown download paths answer 404).

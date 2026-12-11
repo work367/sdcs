@@ -1,0 +1,86 @@
+[
+  {
+    "id": "hubspot-crm",
+    "crm_name": "HubSpot CRM",
+    "best_for": "Small to mid-size businesses",
+    "free_tier": "Free for up to 1M contacts",
+    "whatsapp_integration": "Via WhatsApp Business API partners",
+    "category": "SMB",
+    "pricing_model": "Freemium",
+    "is_popular": true,
+    "has_free_tier": true,
+    "supports_whatsapp": true
+  },
+  {
+    "id": "zoho-crm",
+    "crm_name": "Zoho CRM",
+    "best_for": "Affordable, feature-rich plans",
+    "free_tier": "Free for up to 3 users",
+    "whatsapp_integration": "Native + third-party extensions",
+    "category": "SMB",
+    "pricing_model": "Freemium",
+    "is_popular": true,
+    "has_free_tier": true,
+    "supports_whatsapp": true
+  },
+  {
+    "id": "salesforce",
+    "crm_name": "Salesforce",
+    "best_for": "Enterprise-scale lead management",
+    "free_tier": "30-day trial",
+    "whatsapp_integration": "Via Twilio, 360dialog, or native integrations",
+    "category": "Enterprise",
+    "pricing_model": "Trial / Paid",
+    "is_popular": true,
+    "has_free_tier": false,
+    "supports_whatsapp": true
+  },
+  {
+    "id": "pipedrive",
+    "crm_name": "Pipedrive",
+    "best_for": "Sales pipeline focus",
+    "free_tier": "Trial only",
+    "whatsapp_integration": "Via third-party tools like WhatsApp API partners",
+    "category": "Sales",
+    "pricing_model": "Trial / Paid",
+    "is_popular": false,
+    "has_free_tier": false,
+    "supports_whatsapp": true
+  },
+  {
+    "id": "freshsales",
+    "crm_name": "Freshsales (Freshworks)",
+    "best_for": "Easy setup, automation",
+    "free_tier": "Free tier available",
+    "whatsapp_integration": "Via marketplace integrations",
+    "category": "SMB",
+    "pricing_model": "Freemium",
+    "is_popular": false,
+    "has_free_tier": true,
+    "supports_whatsapp": true
+  },
+  {
+    "id": "bitrix24",
+    "crm_name": "Bitrix24",
+    "best_for": "All-in-one (CRM + collaboration)",
+    "free_tier": "Free for unlimited users",
+    "whatsapp_integration": "Via integrations",
+    "category": "All-in-one",
+    "pricing_model": "Freemium",
+    "is_popular": false,
+    "has_free_tier": true,
+    "supports_whatsapp": true
+  },
+  {
+    "id": "agile-crm",
+    "crm_name": "Agile CRM",
+    "best_for": "Marketing automation + CRM",
+    "free_tier": "Free for up to 10 users",
+    "whatsapp_integration": "Via API/webhooks",
+    "category": "Marketing",
+    "pricing_model": "Freemium",
+    "is_popular": false,
+    "has_free_tier": true,
+    "supports_whatsapp": true
+  }
+]

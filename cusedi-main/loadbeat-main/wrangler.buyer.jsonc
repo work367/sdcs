@@ -1,0 +1,10 @@
+{
+  "name": "leadpulse-buyer-research",
+  "main": "edge/buyer-worker.mjs",
+  "account_id": "079c27c9f20414f4a992c4ee36eef64d",
+  "compatibility_date": "2026-10-21",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true, "head_sampling_rate": 0.1 },
+  "kv_namespaces": [{ "binding": "SALES_STORE", "id": "a3be42f3785a4d549208899731ed660c" }],
+  "triggers": { "crons": ["0 9 * * *"] },
+}

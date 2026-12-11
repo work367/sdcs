@@ -1,0 +1,17 @@
+services:
+  app:
+    build: .
+    image: leadpulse21:latest
+    ports:
+      - '${PORT:-3000}:${PORT:-3000}'
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      NODE_ENV: production
+    volumes:
+      - crm-data:/app/.data
+    restart: unless-stopped
+
+volumes:
+  crm-data:

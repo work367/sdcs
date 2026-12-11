@@ -1,0 +1,9 @@
+dist/
+edge/
+node_modules/
+apps/
+public/
+.data/
+package-lock.json
+bun.lock
+*.cjs

@@ -1,0 +1,15 @@
+.git
+.github
+node_modules
+dist
+edge
+.data
+coverage
+.env*
+!.env.example
+apps/
+docs/
+tests/
+Dockerfile
+docker-compose.yml
+.dockerignore

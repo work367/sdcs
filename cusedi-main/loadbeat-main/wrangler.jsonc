@@ -1,0 +1,46 @@
+{
+  "name": "pulse-whatsapp-finder",
+  "main": "edge/worker.mjs",
+  "account_id": "079c27c9f20414f4a992c4ee36eef64d",
+  "compatibility_date": "2026-10-21",
+  "compatibility_flags": ["nodejs_compat"],
+  "build": {
+    "command": "npm run build:cloudflare",
+  },
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 0.1,
+  },
+  "kv_namespaces": [
+    {
+      "binding": "SALES_STORE",
+      "id": "a3be42f3785a4d549208899731ed660c",
+    },
+  ],
+  "ratelimits": [
+    {
+      "name": "LOGIN_LIMIT",
+      "namespace_id": "2026102101",
+      "simple": {
+        "limit": 10,
+        "period": 60,
+      },
+    },
+    {
+      "name": "SCAN_LIMIT",
+      "namespace_id": "2026102102",
+      "simple": {
+        "limit": 120,
+        "period": 60,
+      },
+    },
+  ],
+  "d1_databases": [
+    {
+      "binding": "CRM_DB",
+      "database_name": "leadpulse21-crm",
+      "database_id": "599b2b99-b526-4906-95f5-3de3d40081f4",
+      "migrations_dir": "migrations",
+    },
+  ],
+}
