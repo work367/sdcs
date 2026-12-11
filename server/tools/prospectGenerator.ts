@@ -294,7 +294,7 @@ const KEYWORDS_TO_OSM: Record<string, string[]> = {
   consulting: ['consulting', 'company'],
 };
 
-const OVERPASS_ENDPOINTS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
+const OVERPASS_ENDPOINTS = ['https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass-api.de/api/interpreter'];
 const EMAIL_PATTERN = /[^@\s]+@[^@\s]+\.[^@\s]+/;
 const LIMITS = { sample: { min: 1, max: 500 }, startRadiusKm: { min: 1, max: 50 }, maxRadiusKm: { min: 5, max: 150 } };
 
@@ -475,11 +475,22 @@ async function runOverpass(query: string, deadline: number, fetchImpl: typeof fe
         failures.push(new URL(endpoint).host + ': returned a non-JSON response');
         continue;
       }
-      if (data.remark && !data.elements?.length) {
+      // Mirrors also reject queries with a 200 JSON body carrying an error
+      // (for example a shared-IP ban) or without an elements array; treat
+      // those as endpoint failures and try the next mirror.
+      if (data.error) {
+        failures.push(new URL(endpoint).host + ': ' + String(data.error).slice(0, 140));
+        continue;
+      }
+      if (!Array.isArray(data.elements)) {
+        failures.push(new URL(endpoint).host + ': unexpected payload');
+        continue;
+      }
+      if (data.remark && !data.elements.length) {
         failures.push(new URL(endpoint).host + ': ' + String(data.remark));
         continue;
       }
-      return { elements: Array.isArray(data.elements) ? data.elements : [], endpoint: new URL(endpoint).host };
+      return { elements: data.elements, endpoint: new URL(endpoint).host };
     } catch (error: any) {
       failures.push(new URL(endpoint).host + ': ' + (error?.message || 'request failed'));
     }
