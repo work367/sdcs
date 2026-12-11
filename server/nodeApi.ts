@@ -26,26 +26,31 @@ function limiter(max: number) {
   };
 }
 // The CRM database lives in .data/ when the filesystem is writable (local dev,
-// Docker); on read-only runtimes such as Vercel functions it falls back to the
-// ephemeral temp directory so authentication and the rest of the API keep working.
-function resolveDataDir(): string {
-  if (process.env.CRM_DATA_DIR) return process.env.CRM_DATA_DIR;
+// Docker); serverless runtimes such as Vercel functions run on a read-only
+// package filesystem, so there the CRM uses an ephemeral in-memory database
+// (per instance) and auth plus every other tool stay fully functional.
+// CRM_DATA_DIR forces a location on any runtime.
+function resolveDatabaseFile(): string {
+  if (process.env.CRM_DATA_DIR) return path.resolve(process.env.CRM_DATA_DIR, 'crm.sqlite');
+  if (process.env.VERCEL === '1') return ':memory:';
   try {
     mkdirSync('.data', { recursive: true });
-    return '.data';
+    return path.resolve('.data', 'crm.sqlite');
   } catch {
-    return tmpdir();
+    return path.resolve(tmpdir(), 'crm.sqlite');
   }
 }
 let localDatabase: ReturnType<typeof localCRMDatabase> | undefined;
 try {
+  const databaseFile = resolveDatabaseFile();
   localDatabase = localCRMDatabase(
-    path.resolve(resolveDataDir(), 'crm.sqlite'),
+    databaseFile,
     readdirSync('migrations')
       .filter((name) => name.endsWith('.sql'))
       .sort()
       .map((name) => ({ name, sql: readFileSync(path.resolve('migrations', name), 'utf8') }))
   );
+  if (databaseFile !== ':memory:') logger.info({ databaseFile }, 'CRM database ready.');
 } catch (error) {
   logger.error({ err: error }, 'CRM database unavailable; CRM routes will report errors but auth and tools stay functional.');
 }
