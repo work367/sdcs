@@ -452,7 +452,7 @@ export function parseOverpassElements(elements: any[], request: ProspectRequest,
   return leads;
 }
 
-async function runOverpass(query: string, deadline: number, fetchImpl: typeof fetch): Promise<any[]> {
+async function runOverpass(query: string, deadline: number, fetchImpl: typeof fetch): Promise<{ elements: any[]; endpoint: string }> {
   const failures: string[] = [];
   for (const endpoint of OVERPASS_ENDPOINTS) {
     if (Date.now() > deadline - 5000) break;
@@ -479,7 +479,7 @@ async function runOverpass(query: string, deadline: number, fetchImpl: typeof fe
         failures.push(new URL(endpoint).host + ': ' + String(data.remark));
         continue;
       }
-      return Array.isArray(data.elements) ? data.elements : [];
+      return { elements: Array.isArray(data.elements) ? data.elements : [], endpoint: new URL(endpoint).host };
     } catch (error: any) {
       failures.push(new URL(endpoint).host + ': ' + (error?.message || 'request failed'));
     }
@@ -511,16 +511,15 @@ export async function generateProspects(request: ProspectRequest, fetchImpl: typ
   while (leads.length < request.sample && radiusKm <= request.maxRadiusKm && Date.now() < deadline) {
     batches++;
     const query = buildOverpassQuery(bboxFromCenter(lat, lon, radiusKm * 1000), !request.includeWithWebsite, osmValues);
-    let elements: any[];
     try {
-      elements = await runOverpass(query, deadline, fetchImpl);
+      const outcome = await runOverpass(query, deadline, fetchImpl);
+      const before = leads.length;
+      leads.push(...parseOverpassElements(outcome.elements, request, seenIds, seenPhones));
+      logs.push({ level: 'info', message: `${outcome.elements.length} elements scanned at ${radiusKm} km via ${outcome.endpoint}; ${leads.length - before} new leads (total ${leads.length}/${request.sample}).` });
     } catch (error: any) {
       logs.push({ level: 'error', message: `Overpass query at ${radiusKm} km failed: ${error.message}` });
       break;
     }
-    const before = leads.length;
-    leads.push(...parseOverpassElements(elements, request, seenIds, seenPhones));
-    logs.push({ level: 'info', message: `${elements.length} elements scanned at ${radiusKm} km; ${leads.length - before} new leads (total ${leads.length}/${request.sample}).` });
     if (leads.length >= request.sample || radiusKm >= request.maxRadiusKm) break;
     radiusKm = Math.min(radiusKm + 10, request.maxRadiusKm);
   }
