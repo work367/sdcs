@@ -12,7 +12,7 @@ All notable changes to this project are documented in this file. The format foll
 
 - Repository layout finalized: the application was promoted from the `loadbeat-main/` subdirectory to the repository root, so manifests, lockfile, CI workflows and docs are discoverable by standard tooling at the top level.
 - Removed the duplicated `cusedi-main/` snapshot (a stale partial copy of the same project, 144 tracked files) that inflated the source size and confuses miners and buyers.
-- Repository metadata corrected: `package.json` repository URL, CI badge, and the security-advisory link now point at `work367/rf342`.
+- Repository metadata corrected: `package.json` repository URL, CI badge, and the security-advisory link now point at the publish repository `work367/cgc655d`.
 
 ## [1.2.0] — 2026-12-11
 
@@ -43,7 +43,7 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Changed
 
-- Repository restructured: project files promoted from the `crmv0.1-main/` subdirectory to the repository root so manifests, CI and docs are discoverable by standard tooling; rebranded as **loadbeat** (`work367/rf342`).
+- Repository restructured: project files promoted from the `crmv0.1-main/` subdirectory to the repository root so manifests, CI and docs are discoverable by standard tooling; rebranded as **loadbeat**.
 - Server hardening ported in: Express app factory (`server/app.ts`) with CSP/hardening headers, JSON 404/500 handlers and graceful shutdown; typed request validation (`server/validate.ts`) on every POST route; structured error hook (`server/errors.ts`) with optional `ERROR_WEBHOOK_URL`; session-gated Prometheus `/api/metrics`.
 - CI extended: prettier check, c8 coverage gate with artifact, Docker image build, dependency audit; added CodeQL and gitleaks secret-scanning workflows.
 - Test suite grown from 15 to 21 offline spec files (real-HTTP integration, provider adapters, error hook, validation); react-hooks lint warnings eliminated (zero-warning gate).
