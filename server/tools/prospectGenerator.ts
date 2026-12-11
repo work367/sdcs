@@ -467,13 +467,14 @@ async function runOverpass(query: string, deadline: number, fetchImpl: typeof fe
         failures.push(new URL(endpoint).host + ': HTTP ' + response.status);
         continue;
       }
-      // A broken mirror answers 200 with an HTML/XML error page; skip it
-      // instead of crashing on JSON parsing.
-      if (!(response.headers.get('content-type') || '').includes('json')) {
-        failures.push(new URL(endpoint).host + ': returned an error page');
+      let data: any;
+      try {
+        data = await response.json();
+      } catch {
+        // A broken mirror answers 200 with an HTML/XML error page; skip it.
+        failures.push(new URL(endpoint).host + ': returned a non-JSON response');
         continue;
       }
-      const data = (await response.json()) as any;
       if (data.remark && !data.elements?.length) {
         failures.push(new URL(endpoint).host + ': ' + String(data.remark));
         continue;
