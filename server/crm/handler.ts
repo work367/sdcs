@@ -1,4 +1,4 @@
-import records from './data.json';
+import records from './data.json' with { type: 'json' };
 import { json } from '../pinGate.js';
 export function crmResponse(request: Request) {
   const url = new URL(request.url);
