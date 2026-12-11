@@ -1,5 +1,6 @@
 import { localCRMDatabase } from './crm/localDatabase.js';
 import { readFileSync, readdirSync, mkdirSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import type { Request, Response } from 'express';
 import { randomBytes } from 'node:crypto';
@@ -24,15 +25,37 @@ function limiter(max: number) {
     },
   };
 }
-mkdirSync('.data', { recursive: true });
-const localDatabase = localCRMDatabase(
-  path.resolve('.data/crm.sqlite'),
-  readdirSync('migrations')
-    .filter((name) => name.endsWith('.sql'))
-    .sort()
-    .map((name) => ({ name, sql: readFileSync(path.resolve('migrations', name), 'utf8') }))
-);
-const env = { CRM_DB: localDatabase.database, ...process.env, SESSION_SECRET: process.env.SESSION_SECRET || randomBytes(32).toString('hex'), LOGIN_LIMIT: limiter(10), SCAN_LIMIT: limiter(120) };
+// The CRM database lives in .data/ when the filesystem is writable (local dev,
+// Docker); on read-only runtimes such as Vercel functions it falls back to the
+// ephemeral temp directory so authentication and the rest of the API keep working.
+function resolveDataDir(): string {
+  if (process.env.CRM_DATA_DIR) return process.env.CRM_DATA_DIR;
+  try {
+    mkdirSync('.data', { recursive: true });
+    return '.data';
+  } catch {
+    return tmpdir();
+  }
+}
+let localDatabase: ReturnType<typeof localCRMDatabase> | undefined;
+try {
+  localDatabase = localCRMDatabase(
+    path.resolve(resolveDataDir(), 'crm.sqlite'),
+    readdirSync('migrations')
+      .filter((name) => name.endsWith('.sql'))
+      .sort()
+      .map((name) => ({ name, sql: readFileSync(path.resolve('migrations', name), 'utf8') }))
+  );
+} catch (error) {
+  logger.error({ err: error }, 'CRM database unavailable; CRM routes will report errors but auth and tools stay functional.');
+}
+const env = {
+  ...(localDatabase ? { CRM_DB: localDatabase.database } : {}),
+  ...process.env,
+  SESSION_SECRET: process.env.SESSION_SECRET || randomBytes(32).toString('hex'),
+  LOGIN_LIMIT: limiter(10),
+  SCAN_LIMIT: limiter(120),
+};
 export async function nodeApi(req: Request, res: Response) {
   try {
     const protocol = req.protocol;

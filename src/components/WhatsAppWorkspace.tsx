@@ -3,7 +3,7 @@ import { loadContacts, saveContacts, removeContacts } from '../storage/contacts'
 import { leadTarget } from '../../server/engine/campaignLimits';
 import { BuyerFinder } from './BuyerFinder';
 import React, { useEffect, useRef, useState } from 'react';
-import { Globe, Database, Settings, Upload, Lock, MessageCircle, Download, Link2, KeyRound, Users, ShieldCheck, Layers } from 'lucide-react';
+import { Globe, Database, Settings, Upload, Lock, MessageCircle, Download, Link2, KeyRound, Users, ShieldCheck, Layers, CloudSun, Flag, Target } from 'lucide-react';
 import { PlayBeatLogo } from './PlayBeatLogo';
 import { mergeWhatsApp } from '../../server/engine/whatsappImport';
 import { buildWhatsAppCsv } from '../utils/whatsappCsv';
@@ -14,6 +14,9 @@ import { DiscoveryPanel } from './workspace/DiscoveryPanel';
 import { ImportPanel } from './workspace/ImportPanel';
 import { SourcesPanel } from './workspace/SourcesPanel';
 import { WassengerPanel } from './workspace/WassengerPanel';
+import { CountriesPanel } from './workspace/CountriesPanel';
+import { ProspectsPanel } from './workspace/ProspectsPanel';
+import { WeatherPanel } from './workspace/WeatherPanel';
 
 function safeStored(): Contact[] {
   try {
@@ -280,11 +283,16 @@ export function WhatsAppWorkspace({ onLock, onLanding }: { onLock: () => void; o
     ['sources', 'Sources & APIs', Settings],
     ['import', 'Import & chat exports', Upload],
     ['wassenger', 'Wassenger', KeyRound],
+    ['weather', 'Weather', CloudSun],
+    ['countries', 'Country info', Flag],
+    ['prospects', 'Worldwide leads', Target],
     ['crm', 'CRM workspace', Layers],
     ['buyers', 'Sell this tool', Users],
     ['groups', 'Public group links', Users],
   ] as const;
   const sourceEnabled = (s: SourceInfo) => s.id === 'osm' || !!{ brave: keys.brave, serper: keys.serper, google_places: keys.googlePlaces, opencorporates: keys.openCorporates }[s.id] || s.status === 'ACTIVE';
+  const whatsappTab = ['discovery', 'contacts', 'sources', 'import', 'wassenger', 'groups'].includes(tab);
+  const toolTab = tab === 'weather' || tab === 'countries' || tab === 'prospects';
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
       <header className="sticky top-0 z-30 bg-slate-950 text-white border-b border-cyan-900/40">
@@ -323,20 +331,24 @@ export function WhatsAppWorkspace({ onLock, onLanding }: { onLock: () => void; o
       <main className="max-w-[1500px] mx-auto p-4 sm:p-7">
         <div className="flex items-end justify-between gap-5 mb-6">
           <div>
-            <div className="text-[10px] uppercase tracking-[.25em] text-cyan-700 font-bold mb-2">{tab === 'crm' ? 'Your sales workspace.' : 'One channel. Worldwide reach.'}</div>
+            <div className="text-[10px] uppercase tracking-[.25em] text-cyan-700 font-bold mb-2">{tab === 'crm' ? 'Your sales workspace.' : toolTab ? 'Research tools.' : 'One channel. Worldwide reach.'}</div>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">{nav.find((n) => n[0] === tab)?.[1]}</h1>
             <p className="text-xs text-slate-500 mt-2">
-              {tab === 'crm' ? 'Contacts, deal pipelines, tasks and notes — saved to your CRM database.' : 'Business and personal contacts, with evidence and source attribution.'}
+              {tab === 'crm'
+                ? 'Contacts, deal pipelines, tasks and notes — saved to your CRM database.'
+                : toolTab
+                  ? 'Weather, country information and worldwide business lead generation, all behind your workspace PIN.'
+                  : 'Business and personal contacts, with evidence and source attribution.'}
             </p>
           </div>
-          {tab !== 'crm' && (
+          {whatsappTab && (
             <button className={secondary} onClick={exportCsv} disabled={!visible.length}>
               <Download size={15} />
               <span className="hidden sm:inline">Export WhatsApp CSV</span>
             </button>
           )}
         </div>
-        {tab !== 'crm' && (
+        {whatsappTab && (
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
             {[
               [contacts.length, 'Unique WhatsApp contacts', MessageCircle],
@@ -363,6 +375,9 @@ export function WhatsAppWorkspace({ onLock, onLanding }: { onLock: () => void; o
         )}
         {tab === 'crm' && <CRMWorkspace onLock={onLock} discoveredContacts={contacts} />}
         {tab === 'buyers' && <BuyerFinder />}
+        {tab === 'weather' && <WeatherPanel api={api} />}
+        {tab === 'countries' && <CountriesPanel api={api} />}
+        {tab === 'prospects' && <ProspectsPanel api={api} />}
         {tab === 'discovery' && (
           <DiscoveryPanel
             filters={filters}

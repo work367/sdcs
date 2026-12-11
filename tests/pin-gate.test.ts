@@ -28,6 +28,15 @@ test('verifyPin accepts the configured PIN and rejects everything else', async (
   assert.equal(await verifyPin(PIN, envFixture({ PIN_VERIFIER: undefined })), false);
 });
 
+test('seven-digit workspace PINs unlock with their own verifier', async () => {
+  const longPin = '1002001';
+  const longEnv = envFixture({ PIN_VERIFIER: SALT + ':' + pbkdf2Sync(longPin, SALT, 100000, 32, 'sha256').toString('hex') });
+  assert.equal(await verifyPin(longPin, longEnv), true);
+  assert.equal(await verifyPin(PIN, longEnv), false, 'the six-digit PIN does not match a seven-digit verifier');
+  assert.equal(await verifyPin('10020011', longEnv), false, 'eight digits are rejected before hashing');
+  assert.equal(await verifyPin(longPin + ' ', longEnv), false, 'untrimmed input is rejected');
+});
+
 test('sessions round-trip and expire with their payload', async () => {
   const env = envFixture();
   const token = await issueSession(env);

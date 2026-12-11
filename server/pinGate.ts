@@ -45,7 +45,7 @@ async function keyFor(env: AuthEnv) {
   return crypto.subtle.importKey('raw', encoder.encode(env.SESSION_SECRET), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']);
 }
 export async function verifyPin(pin: unknown, env: AuthEnv) {
-  if (typeof pin !== 'string' || !/^\d{6}$/.test(pin) || !env.PIN_VERIFIER) return false;
+  if (typeof pin !== 'string' || !/^\d{6,7}$/.test(pin) || !env.PIN_VERIFIER) return false;
   const [salt, expectedHex = ''] = env.PIN_VERIFIER.split(':');
   if (!salt || !/^[a-f0-9]{64}$/.test(expectedHex || '')) return false;
   const material = await crypto.subtle.importKey('raw', encoder.encode(pin), 'PBKDF2', false, ['deriveBits']);

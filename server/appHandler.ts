@@ -7,6 +7,9 @@ import { discoverWhatsApp, enrichWhatsApp, sourceCatalogue } from './engine/what
 import { wassengerRequest } from './sources/wassenger.js';
 import { accountContacts } from './sources/accountContacts.js';
 import { runBuyerResearch } from './sales/buyerResearch.js';
+import { listCountries } from './tools/countries.js';
+import { currentWeather } from './tools/weather.js';
+import { generateProspects, parseProspectRequest } from './tools/prospectGenerator.js';
 import { recordRequest, recordRateLimit, renderMetrics } from './metrics.js';
 import { reportError } from './errors.js';
 import { USER_AGENT } from './config.js';
@@ -60,6 +63,8 @@ export function createApp(assets: Record<string, { body: string; type: string; e
         return json({ runId: id, contacts, sites: records.length, note: 'Live website sample; published evidence only, not active-account verification.' });
       }
       if (path === '/api/whatsapp/sources' && request.method === 'GET') return json({ sources: sourceCatalogue(defaults) });
+      if (path === '/api/tools/countries' && request.method === 'GET') return json({ countries: await listCountries(url.searchParams.get('region')) });
+      if (path === '/api/tools/weather' && request.method === 'GET') return json(await currentWeather(url.searchParams.get('lat'), url.searchParams.get('lon'), env.OPENWEATHER_API_KEY || ''));
       if (request.method !== 'POST' || !request.headers.get('content-type')?.startsWith('application/json')) return json({ error: 'JSON POST required.' }, 415);
       const limit = await env.SCAN_LIMIT.limit({ key: 'whatsapp:' + request.headers.get('cf-connecting-ip') });
       if (!limit.success) {
@@ -75,6 +80,7 @@ export function createApp(assets: Record<string, { body: string; type: string; e
       }
       try {
         if (path === '/api/sales/run') return json(await runBuyerResearch({ city: optStr(data.city, 'city', 80) || undefined, country: optStr(data.country, 'country', 80) || undefined }, env.SALES_STORE));
+        if (path === '/api/prospects/generate') return json(await generateProspects(parseProspectRequest(data)));
         if (path === '/api/whatsapp/discover') {
           const keys = { ...defaults, ...strRecord(data.keys, 'keys') };
           const selected = strArray(data.selected, 'selected');

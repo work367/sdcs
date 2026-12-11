@@ -2,6 +2,22 @@
 
 All notable changes to this project are documented in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.3.0] — 2026-12-12
+
+### Added
+
+- Three integrated research tools behind the existing PIN session, exposed as workspace tabs and server routes:
+  - **Weather** (`WeatherPanel.tsx`, `GET /api/tools/weather?lat=&lon=`): region → country → current conditions via a server-side OpenWeatherMap proxy; the API key stays server-side (`OPENWEATHER_API_KEY`), with a 10-minute per-coordinate cache.
+  - **World country info** (`CountriesPanel.tsx`, `GET /api/tools/countries?region=`): search, region filter and A-Z sorting over the restcountries.com v3.1 catalogue with country detail cards (capital, population, area, languages, currencies, timezones, ISO codes, map link); 15-minute server cache.
+  - **Worldwide prospect generator** (`ProspectsPanel.tsx`, `POST /api/prospects/generate`): TypeScript port of the standalone prospect-generator tool — Nominatim geocoding, Overpass queries with expanding radius, "businesses without a website" filter, OSM category keywords, E.164 phone normalisation via libphonenumber-js, email extraction, phone-based deduplication, generation log and CSV export. Bounded to 500 leads and a 45-second wall-clock budget for serverless runtimes.
+- New server modules `server/tools/` (countries, weather, prospectGenerator) with a fully offline test suite (`tests/tools.test.ts`).
+- `CRM_DATA_DIR` override and a read-only-filesystem fallback for the Node CRM database (Vercel functions write to the temp directory), so authentication and tools stay functional even when the CRM store cannot open.
+
+### Changed
+
+- The workspace PIN now accepts six or seven digits; verifiers are generated the same way (`PIN_VERIFIER` = `salt:hex`, PBKDF2-SHA256). Existing six-digit verifiers keep working unchanged.
+- `vercel.json` now pins the Vite build (`buildCommand`/`outputDirectory`) and the Node function settings (`maxDuration: 60`, migration files included), making headless Vercel deployments reproducible.
+
 ## [1.2.1] — 2026-12-11
 
 ### Fixed

@@ -82,22 +82,22 @@ export default function App() {
             <p className="text-xs text-slate-400 leading-6 mt-3 mb-6">Enter your workspace PIN to access worldwide discovery, connected APIs and your WhatsApp contact list.</p>
             <form onSubmit={submit}>
               <label htmlFor="workspace-pin" className="text-xs font-bold text-slate-400">
-                6-digit workspace PIN
+                Workspace PIN
               </label>
               <input
                 id="workspace-pin"
                 type="password"
                 inputMode="numeric"
                 autoComplete="current-password"
-                pattern="[0-9]{6}"
+                pattern="[0-9]{6,7}"
                 minLength={6}
-                maxLength={6}
+                maxLength={7}
                 required
                 autoFocus
                 value={pin}
                 onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))}
                 className="w-full my-3 rounded-xl bg-slate-900 border border-slate-700 p-4 text-center text-2xl tracking-[.5em] text-white outline-none focus:border-cyan-400"
-                placeholder="••••••"
+                placeholder="•••••••"
               />
               <button disabled={busy} className="w-full rounded-xl bg-cyan-400 text-slate-950 font-extrabold text-xs py-4 flex items-center justify-center gap-3 disabled:opacity-50">
                 {busy ? 'Unlocking…' : 'Unlock workspace'}

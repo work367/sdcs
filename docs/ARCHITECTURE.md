@@ -15,7 +15,7 @@ Every deployable target funnels requests through one worker-style handler so Nod
 
 ## Security model
 
-- **PIN auth** (`server/pinGate.ts`): six-digit PIN verified against `PIN_VERIFIER` (`salt:hex`, PBKDF2-SHA256, 100k iterations, 32 bytes) with `timingSafeEqual`; sessions are HMAC-SHA256 signed tokens in `Secure; HttpOnly; SameSite=Strict` cookies, expiring after 8 hours. Failing config fails closed (503), never opens.
+- **PIN auth** (`server/pinGate.ts`): six- or seven-digit PIN verified against `PIN_VERIFIER` (`salt:hex`, PBKDF2-SHA256, 100k iterations, 32 bytes) with `timingSafeEqual`; sessions are HMAC-SHA256 signed tokens in `Secure; HttpOnly; SameSite=Strict` cookies, expiring after 8 hours. Failing config fails closed (503), never opens.
 - **Rate limits**: login 10/min, scans 120/min — Cloudflare bindings in production, in-memory windows on Node (`nodeApi.ts`).
 - **SSRF guard** (`server/publicWebFetch.ts`): website scans resolve DNS via Cloudflare DoH and refuse private/loopback/link-local targets, odd ports, credentials-in-URL and non-public IP answers; redirects are followed manually with a hard ceiling (4 hops, 28 requests/scan, 6.5 s timeout, bounded bodies).
 - **Input validation**: every API body is size-bounded and passes the typed validators in `server/validate.ts` (`asObject`, `str`, `url`, `uuid`, `oneOf`, `strArray`, `strRecord`) before reaching business logic; campaign filters additionally pass through `validateCampaign` (string bounds, `leadTarget` clamps to 1,000–10,000); CRM writes validate fields and reject duplicate phones with optimistic versioning.

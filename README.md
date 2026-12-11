@@ -6,7 +6,9 @@ Live: https://nextradepro.top
 
 [![CI](https://github.com/work367/sdcs/actions/workflows/ci.yml/badge.svg)](https://github.com/work367/sdcs/actions/workflows/ci.yml)
 
-Enter the configured six-digit PIN, choose country, city and category, then start a public scan. Default discovery uses OpenStreetMap and public websites without connecting an account. Contacts include source evidence and CSV export. Imports support contact CSV, numeric chat-export senders and WhatsApp links. Numbers are deduplicated in international format. No sample contacts are presented as results.
+Enter the configured workspace PIN (six or seven digits), choose country, city and category, then start a public scan. Default discovery uses OpenStreetMap and public websites without connecting an account. Contacts include source evidence and CSV export. Imports support contact CSV, numeric chat-export senders and WhatsApp links. Numbers are deduplicated in international format. No sample contacts are presented as results.
+
+The workspace also ships three integrated research tools behind the same PIN session: a **Weather** tool (region → country → current conditions via OpenWeatherMap, set `OPENWEATHER_API_KEY` to enable it), a **World country info** browser (search, region filter and A-Z sorting over the open mledoze/countries catalogue enriched with World Bank population figures) and a **Worldwide prospect generator** (OSM/Overpass lead generation with radius expansion, E.164 phone normalisation, email extraction, dedup and CSV export — a TypeScript port of the standalone prospect-generator tool).
 
 Optional provider keys expand discovery; they are not required for the default method. See [source audit](docs/WHATSAPP-SOURCES.md) for actual capabilities and limitations. Published contact evidence does not establish current WhatsApp availability; optional verification is labelled separately.
 
@@ -104,6 +106,18 @@ The project brief is served as a genuine PDF attachment at `/downloads/LeadPulse
 Production limitation: shared listing services may reject or time out on requests. **Scan websites directly** works independently: supply public website addresses and inspect explicit WhatsApp evidence. Listing outages are reported as service failures. Buyer research retains labelled curated starter prospects when listing discovery fails. No global reliability or active-account guarantee is claimed.
 
 Campaign targets: **minimum 1,000; maximum 10,000; default 1,000**. Searches work through bounded batches with deduplication; actual results may remain below the requested minimum goal. Keep the tab open while a campaign runs. Contacts use IndexedDB and a paginated table. Marketing agency searches can use the no-key Pick an Agency adapter from the public-apis catalog (CC BY 4.0 attribution retained). The **Load live sample** button on the contacts tab imports the latest server-extracted validation sample.
+
+## Tools and integrations
+
+Three tool tabs live in the workspace navigation (`src/components/workspace/`):
+
+| Tab             | Panel                | Server routes                      | Data source                                                                                         |
+| --------------- | -------------------- | ---------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Weather         | `WeatherPanel.tsx`   | `GET /api/tools/weather?lat=&lon=` | OpenWeatherMap current conditions (`OPENWEATHER_API_KEY`)                                           |
+| Country info    | `CountriesPanel.tsx` | `GET /api/tools/countries?region=` | mledoze/countries dataset (jsDelivr) + World Bank population + flagcdn.com (15-minute server cache) |
+| Worldwide leads | `ProspectsPanel.tsx` | `POST /api/prospects/generate`     | OpenStreetMap via Overpass + Nominatim geocoding                                                    |
+
+The prospect generator is a faithful TypeScript port of the standalone prospect-generator tool (prospect.py): expanding search radius, OSM category keywords, "businesses without a website" filter, phone normalisation to E.164 (libphonenumber-js), email extraction and phone-based deduplication. Results export as CSV.
 
 ## Native CRM workspace
 

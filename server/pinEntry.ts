@@ -36,7 +36,7 @@ export default {
         }
         let pin: string;
         try {
-          pin = str(data.pin, 'pin', 6, 6);
+          pin = str(data.pin, 'pin', 7, 6);
         } catch (error) {
           inc('leadpulse_auth_attempts_total', 'PIN unlock attempts by result.', { result: 'invalid' });
           return json({ error: (error as Error).message }, 400);
